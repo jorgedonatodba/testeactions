@@ -2,9 +2,9 @@
   "name": "testeactions",
   "version": "1.0.0",
   "description": "",
-  "main": "app.ts",
+  "main": "app.js",
   "scripts": {
-    "start": "node ./src/app.ts",
+    "start": "node ./src/app.js",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "build": "echo 'Build completed successfully!'",
