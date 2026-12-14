@@ -1,16 +1,25 @@
+//const express = require('express');
+
 import express from 'express';
 
 const app = express();
+
 app.use(express.json());
+app.use(express.static("public"));
+app.set("view engine", "ejs");
 
 const PORT = process.env.PORT || 8080;
 
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+const server = app.listen(PORT, () => console.log(`Aplicação em execução na porta ${PORT}`));
+
+app.get("/", (req, res) => {
+    res.render("index.ejs");
 });
 
-app.post('/users', (req, res) => {
-  const { email, name } = req.body ?? {};
+app.post('/users', async (req, res) => {
+  //const { email, name } = req.body ?? {};
+  const email = req.body.email;
+  const name = req.body.name;
 
   if (!email || !name) {
     return res.status(422).json({
@@ -39,6 +48,22 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.listen(PORT, () => console.log(`Aplicação em execução na porta ${PORT}`));
+/* app.timeOutDate = new Date().valueOf() + 1000*60*3; // 3 minutes from now, in ms
+
+function quitIfTimedout(req, res, next){
+  if(new Date().valueOf() > app.timeOutDate){
+    logger.info('idle shutdown');
+    process.exit();
+  } else {
+    app.timeOutDate = new Date().valueOf() + 1000*60*3; //reset
+    next();
+  }
+};
+
+app.all('*', quitIfTimedout); */
+
+afterAll(() => {
+   server.close()
+})
 
 export { app };

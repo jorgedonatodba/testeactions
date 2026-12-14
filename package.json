@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "description": "",
   "main": "app.js",
+  "type": "module",
   "scripts": {
     "start": "node ./src/app.js",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "build": "echo 'Build completed successfully!'",
     "tests": "jest --coverage --maxWorkers=50%",
+    "testedebug": "jest --runInBand  --detectOpenHandles",
     "posttests": "mkdir -p .nyc_output && cp coverage/coverage-final.json .nyc_output/out.json"
   },
   "author": "",
@@ -16,15 +18,25 @@
   "dependencies": {
     "ejs": "7.0.2",
     "express": "5.3.0",
-    "minimatch": "11.0.13"
+    "minimatch": "11.0.13",
+    "path": "0.12.7",
+    "sucrase": "3.35.1"
   },
   "devDependencies": {
-    "jest": "30.5.2",
+    "@babel/preset-env": "^8.1.5",
+    "babel-jest": "^30.5.2",
+    "jest": "^30.5.2",
     "nyc": "18.0.0",
-    "supertest": "7.3.2"
+    "supertest": "^7.3.2"
+  },
+  "execMap": {
+    "js": "sucrase-node"
+  },
+  "transform": {
+    "\\.[jt]sx?$": "babel-jest",
+    "\\.css$": "some-css-transformer"
   },
   "engines": {
     "node": ">=18.0.0"
-  },
-  "type": "module"
+  }
 }
