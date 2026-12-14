@@ -15,7 +15,7 @@ env:
   CHALLENGE_LEVEL: 3
   CHALLENGE_NAME: "containers-e-seguranca"
   REGISTRY: ghcr.io
-  NODE_VERSION: '20'
+  NODE_VERSION: '22.18.0'
 
 jobs:
   build-scan-and-push:
