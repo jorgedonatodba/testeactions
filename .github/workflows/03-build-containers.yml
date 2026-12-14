@@ -21,11 +21,20 @@ jobs:
   build-scan-and-push:
     runs-on: ubuntu-latest
 
-
     steps:
 
     - name: "Checkout do código"
       uses: actions/checkout@v7
+
+    - name: "Setup Node.js"
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+
+    - name : "Instalar dependências"
+      run: |
+        npm install      
 
 #    - name: Node Package Verify Action
 #      uses: vbilltran68-devops/node-pkg-verify-action@v1
@@ -45,16 +54,16 @@ jobs:
           output: 'trivy-results.sarif'
           severity: 'CRITICAL'
 
-    - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v4
-      with:
-         sarif_file: 'trivy-results.sarif'
+#    - name: Upload Trivy scan results to GitHub Security tab
+#      uses: github/codeql-action/upload-sarif@v4
+#      with:
+#         sarif_file: 'trivy-results.sarif'
 
-#    outputs:
+    outputs:
 #      image-name: ${{ steps.build.outputs.image-name }}
 #      image-tag: ${{ steps.build.outputs.image-tag }}
 #      image-digest: ${{ steps.build.outputs.image-digest }}
-#      trivy-report-path: ${{ steps.trivy.outputs.report-path }}
+      trivy-report-path: ${{ steps.trivy.outputs.report-path }}
     
 
   generate-certificate: # DAQUI PARA BAIXO, NÃO ALTERAR
