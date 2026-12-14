@@ -16,7 +16,6 @@
   "dependencies": {
     "ejs": "4.0.1",
     "express": "^4.22.2",
-    /*"jest": "^30.5.2",*/
     "minimatch": "^11.0.13",
     "supertest": "^7.1.3"
   },
