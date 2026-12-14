@@ -40,4 +40,10 @@ describe('POST /users', () => {
     expect(response.status).toBe(200);
     //expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  afterAll(async () => {
+  await new Promise((resolve) => setTimeout(() => resolve(), 500)); // avoid jest open handle error
+  app.closeServer();
+});
+
 });

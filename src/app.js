@@ -62,8 +62,8 @@ function quitIfTimedout(req, res, next){
 
 app.all('*', quitIfTimedout); */
 
-afterAll(() => {
-   server.close()
-})
+app.closeServer = () => {
+  server.close();
+};
 
 export { app };
