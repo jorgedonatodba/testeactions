@@ -1,5 +1,7 @@
 name: "Nível 2: Testes Automatizados"
 on:
+  push:
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
@@ -25,12 +27,20 @@ jobs:
       ###
       ###
 
+      - name: "Instalar dependências"
+        run: |
+          npm install
+
       - name: "Extrair porcentagem de cobertura" # Esse step será validado pelo desafio, não altere o nome. No final, ele deve gerar o output "coverage" com a porcentagem de cobertura.
         id: coverage
         run: |
           COVERAGE=$(npx nyc report --reporter=text-summary | grep -oP 'Statements\s*:\s*\K[0-9\.]+(?=%)' | head -1)
           echo "Coverage: $COVERAGE%"
           echo "coverage=$COVERAGE" >> $GITHUB_OUTPUT
+               
+      - name : "Rodar testes com cobertura"
+        run: |
+          npm run tests       
 
   generate-certificate: # DAQUI PARA BAIXO, NÃO ALTERAR
       name: "Desafio Nível 2 - Certificado"
