@@ -24,4 +24,13 @@ app.post('/users', (req, res) => {
   });
 });
 
+// Health check
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime()
+  });
+});
+
 export { app };
