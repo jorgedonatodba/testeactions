@@ -26,11 +26,14 @@ jobs:
     - name: "Checkout do código"
       uses: actions/checkout@v7
 
-    - name: Node Package Verify Action
-      uses: vbilltran68-devops/node-pkg-verify-action@v1
-      with:
-       node-version: ${{ env.NODE_VERSION }}
-       package-manager: 'pnpm'       
+#    - name: Node Package Verify Action
+#      uses: vbilltran68-devops/node-pkg-verify-action@v1
+#      with:
+#       node-version: ${{ env.NODE_VERSION }}
+#       package-manager: 'pnpm' 
+
+    - name: Sonarless Scan
+      uses: gitricko/sonarless@v1.4
 
     - name: Run Trivy vulnerability scanner in repo mode
       uses: aquasecurity/trivy-action@v0.36.0
