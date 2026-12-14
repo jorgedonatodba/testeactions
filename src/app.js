@@ -41,4 +41,4 @@ app.get('/health', (req, res) => {
 
 app.listen(PORT, () => console.log(`Aplicação em execução na porta ${PORT}`));
 
-//export { app };
+export { app };
