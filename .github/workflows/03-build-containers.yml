@@ -34,7 +34,11 @@ jobs:
 
     - name : "Instalar dependências"
       run: |
-        npm install      
+        npm install    
+
+    - name: "Testes Unitários"
+      run: |
+        npm run test
 
 #    - name: Node Package Verify Action
 #      uses: vbilltran68-devops/node-pkg-verify-action@v1
