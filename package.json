@@ -1,0 +1,20 @@
+{
+  "name": "testeactions",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "test:ci": "jest --coverage --maxWorkers=50%"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "ejs": "4.0.1",
+    "express": "^4.22.2",
+    "jest": "^30.5.2",
+    "minimatch": "^11.0.13",
+    "supertest": "^7.1.3"
+  }
+}
