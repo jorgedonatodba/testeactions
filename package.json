@@ -4,6 +4,7 @@
   "description": "",
   "main": "app.js",
   "scripts": {
+    "start": "node app.js",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "build": "echo 'Build completed successfully!'",
