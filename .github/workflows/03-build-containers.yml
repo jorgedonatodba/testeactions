@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
   packages: write
+  security-events: read
 
 env:
   CHALLENGE_LEVEL: 3
