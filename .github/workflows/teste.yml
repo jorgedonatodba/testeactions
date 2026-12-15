@@ -38,20 +38,20 @@ jobs:
       with:
         scan-type: 'image'
         image-ref: docker.io/jorgedonato/testeactions:latest
-        format: 'sarif'
-        output: 'trivy-results.sarif'
+        format: 'table'
+#        output: 'trivy-results.sarif'
         exit-code: '0'
         ignore-unfixed: true
-        vuln-type: 'os'
-        severity: 'CRITICAL'
-        limit-severities-for-sarif: true
+        vuln-type: 'os,library'
+        severity: 'CRITICAL,HIGH'
+#        limit-severities-for-sarif: true
         version: 'latest'
-        timeout: '10m'
+#        timeout: '10m'
         scanners: "vuln"
       env:
         TRIVY_SKIP_VERSION_CHECK: true
         TRIVY_SKIP_JAVA_DB_UPDATE: true
-        TRIVY_DEBUG: true
+ #       TRIVY_DEBUG: true
         TRIVY_SKIP_DB_UPDATE: true 
 
 
