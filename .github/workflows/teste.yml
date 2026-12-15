@@ -37,7 +37,7 @@ jobs:
 
     - name: "Push to Docker Hub"
       run: |
-         echo ${{ secrets.DOCKER_TOKEN }} | docker login ghcr.io -u ${{ secrets.DOCKER_USER }} --password-stdin
+         echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USER }} --password-stdin
          docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
          docker push docker.io/jorgedonato/testeactions:latest
 
