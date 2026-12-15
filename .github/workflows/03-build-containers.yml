@@ -58,6 +58,15 @@ jobs:
           output: 'trivy-results.sarif'
           severity: 'CRITICAL'
 
+    - name: Check Reliability Rating
+      run: |
+        RATING=$(cat ./sonar-metrics.json | jq -r '.component.measures[] | select(.metric == "reliability_rating").value')
+        echo "Reliability Rating (1.0=A, 5.0=E): ${RATING}"
+        if [ "$RATING" != "1.0" ]; then
+          echo "Falha: O Reliability Rating deve ser A (1.0)."
+          exit 1
+        fi
+
 #    - name: Upload Trivy scan results to GitHub Security tab
 #      uses: github/codeql-action/upload-sarif@v4
 #      with:
