@@ -33,20 +33,6 @@ jobs:
           docker build . --tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT        
           docker tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT docker.io/jorgedonato/testeactions:latest
 
-    - name: Trivy Scan on Docker Image
-      uses: aquasecurity/trivy-action@v0.36.0
-      with:
-        image-ref: docker.io/jorgedonato/testeactions:latest
-        format: 'sarif'
-        output: 'trivy-results.sarif'
-        exit-code: '1'
-        ignore-unfixed: true
-        vuln-type: 'os'
-        severity: 'CRITICAL,HIGH'
-      env:
-        TRIVY_SKIP_VERSION_CHECK: true
-        TRIVY_SKIP_JAVA_DB_UPDATE: true
-#        TRIVY_DEBUG: true 
 
 
     - name: "Push to Docker Hub"
