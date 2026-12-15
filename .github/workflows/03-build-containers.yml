@@ -77,13 +77,13 @@ jobs:
       with:
         scan-type: 'image'
         image-ref: docker.io/jorgedonato/testeactions:latest
-        format: 'table'
-#        output: 'trivy-results.sarif'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
         exit-code: '0'
         ignore-unfixed: true
         vuln-type: 'os,library'
         severity: 'CRITICAL,HIGH'
-#        limit-severities-for-sarif: true
+        limit-severities-for-sarif: true
         version: 'latest'
 #        timeout: '10m'
         scanners: "vuln"
@@ -99,10 +99,11 @@ jobs:
          docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
          docker push docker.io/jorgedonato/testeactions:latest          
 
-#    - name: Upload Trivy scan results to GitHub Security tab
-#      uses: github/codeql-action/upload-sarif@v4
-#      with:
-#         sarif_file: 'trivy-results.sarif'
+    - name: Upload Trivy scan results to GitHub Security tab
+      uses: github/codeql-action/upload-sarif@v4
+      if: always()
+      with:
+         sarif_file: 'trivy-results.sarif'
 
     outputs:
 #      image-name: ${{ steps.build.outputs.image-name }}
