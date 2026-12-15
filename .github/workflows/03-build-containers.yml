@@ -93,7 +93,7 @@ jobs:
  #       TRIVY_DEBUG: true
         TRIVY_SKIP_DB_UPDATE: true 
 
-    - name: Push Image to GitHub Container Registry
+    - name: Push Image to Docker Hub
       run: |
          docker login --username ${{secrets.DOCKER_USER}} --password ${{ secrets.DOCKER_TOKEN }}
          docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
