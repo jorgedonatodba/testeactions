@@ -70,7 +70,7 @@ jobs:
     - name: Build Image
       run : |
           docker build . --tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT        
-          docker tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT docker.io/jorgedonatodba/testeactions:latest
+          docker tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT docker.io/jorgedonato/testeactions:latest
 
     - name: Trivy Scan on Docker Image
       uses: aquasecurity/trivy-action@v0.36.0
