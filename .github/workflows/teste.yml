@@ -42,6 +42,8 @@ jobs:
         vuln-type: 'os,library'
         severity: 'CRITICAL,HIGH'
         skip-version-check: true
+      env:
+        TRIVY_SKIP_VERSION_CHECK: true
 
 
     - name: "Push to Docker Hub"
