@@ -28,14 +28,25 @@ jobs:
 
     - name: Build Image
       run : |
-          docker build . --tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT        
-          docker tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT ghcr.io/jorgedonatodba/testeactions:latest
-         
-    - name: "Login no GHCR"
+          docker build . --tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT        
+          docker tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT docker.io/jorgedonato/testeactions:latest
+
+    - name: Trivy Scan on Docker Image
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        image-ref: docker.io/jorgedonato/testeactions:latest
+        format: 'table'
+        exit-code: '1'
+        ignore-unfixed: true
+        vuln-type: 'os,library'
+        severity: 'CRITICAL,HIGH'
+
+
+    - name: "Push to Docker Hub"
       run: |
-         echo ${{ secrets.PASSWORD_SECRET_GHCR }} | docker login ghcr.io -u ${{ secrets.USENAME_SECRET_GHCR }} --password-stdin
-         docker push ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT
-         docker push ghcr.io/jorgedonatodba/testeactions:latest          
+         echo ${{ secrets.DOCKER_TOKEN }} | docker login ghcr.io -u ${{ secrets.DOCKER_USER }} --password-stdin
+         docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
+         docker push docker.io/jorgedonato/testeactions:latest
 
        #  docker login --username ${{secrets.USENAME_SECRET_GHCR}} --password ${{ secrets.PASSWORD_SECRET_GHCR }} ghcr.io
 #      uses: docker/login-action@v2
