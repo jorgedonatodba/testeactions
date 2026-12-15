@@ -41,7 +41,6 @@ jobs:
         ignore-unfixed: true
         vuln-type: 'os,library'
         severity: 'CRITICAL,HIGH'
-        skip-version-check: true
       env:
         TRIVY_SKIP_VERSION_CHECK: true
 
