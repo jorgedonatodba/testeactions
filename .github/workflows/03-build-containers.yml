@@ -69,7 +69,7 @@ jobs:
 
     - name: Build Image
       run : |
-          docker login --username ${{secrets.USENAME_SECRET_GHCR}} --password ${{ secrets.GH_PAT }} ghcr.io
+          docker login --username ${{secrets.USENAME_SECRET_GHCR}} --password ${{ secrets.PASSWORD_SECRET_GHCR }} ghcr.io
           docker build . --tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT        
           docker tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT ghcr.io/jorgedonatodba/testeactions:latest
 
