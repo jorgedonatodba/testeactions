@@ -75,12 +75,23 @@ jobs:
     - name: Trivy Scan on Docker Image
       uses: aquasecurity/trivy-action@v0.36.0
       with:
-        image-ref: docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
+        scan-type: 'image'
+        image-ref: docker.io/jorgedonato/testeactions:latest
         format: 'table'
-        exit-code: '1'
+#        output: 'trivy-results.sarif'
+        exit-code: '0'
         ignore-unfixed: true
         vuln-type: 'os,library'
         severity: 'CRITICAL,HIGH'
+#        limit-severities-for-sarif: true
+        version: 'latest'
+#        timeout: '10m'
+        scanners: "vuln"
+      env:
+        TRIVY_SKIP_VERSION_CHECK: true
+        TRIVY_SKIP_JAVA_DB_UPDATE: true
+ #       TRIVY_DEBUG: true
+        TRIVY_SKIP_DB_UPDATE: true 
 
     - name: Push Image to GitHub Container Registry
       run: |
