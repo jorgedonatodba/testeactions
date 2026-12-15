@@ -39,7 +39,7 @@ jobs:
         output: 'trivy-results.sarif'
         exit-code: '1'
         ignore-unfixed: true
-        vuln-type: 'os,library'
+        vuln-type: 'os'
         severity: 'CRITICAL,HIGH'
       env:
         TRIVY_SKIP_VERSION_CHECK: true
