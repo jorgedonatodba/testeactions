@@ -43,7 +43,7 @@ jobs:
         severity: 'CRITICAL,HIGH'
       env:
         TRIVY_SKIP_VERSION_CHECK: true
-        TRIVY_DEBUG: true 
+#        TRIVY_DEBUG: true 
 
 
     - name: "Push to Docker Hub"
