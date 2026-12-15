@@ -1,0 +1,33 @@
+name: "Script de testes"
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [ desafio-nivel-3 ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  security-events: read
+
+env:
+  CHALLENGE_LEVEL: 3
+  CHALLENGE_NAME: "containers-e-seguranca"
+  REGISTRY: ghcr.io
+  NODE_VERSION: '22.18.0'
+
+jobs:
+  build-scan-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - name: "Checkout do código"
+      uses: actions/checkout@v7
+
+    - name: Build Image
+      run : |
+          docker login --username ${{secrets.USENAME_SECRET_GHCR}} --password ${{ secrets.GH_PAT }} ghcr.io
+          docker build . --tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT        
+          docker tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT ghcr.io/jorgedonatodba/testeactions:latest
