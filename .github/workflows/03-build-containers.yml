@@ -69,14 +69,13 @@ jobs:
 
     - name: Build Image
       run : |
-          docker login --username ${{secrets.USENAME_SECRET_GHCR}} --password ${{ secrets.PASSWORD_SECRET_GHCR }} ghcr.io
-          docker build . --tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT        
-          docker tag ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT ghcr.io/jorgedonatodba/testeactions:latest
+          docker build . --tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT        
+          docker tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT docker.io/jorgedonatodba/testeactions:latest
 
     - name: Trivy Scan on Docker Image
       uses: aquasecurity/trivy-action@v0.36.0
       with:
-        image-ref: ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT
+        image-ref: docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
         format: 'table'
         exit-code: '1'
         ignore-unfixed: true
@@ -85,8 +84,9 @@ jobs:
 
     - name: Push Image to GitHub Container Registry
       run: |
-          docker push ghcr.io/jorgedonatodba/testeactions:$GITHUB_RUN_ATTEMPT
-          docker push ghcr.io/jorgedonatodba/testeactions:latest          
+         docker login --username ${{secrets.DOCKER_USER}} --password ${{ secrets.DOCKER_TOKEN }}
+         docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
+         docker push docker.io/jorgedonato/testeactions:latest          
 
 #    - name: Upload Trivy scan results to GitHub Security tab
 #      uses: github/codeql-action/upload-sarif@v4
