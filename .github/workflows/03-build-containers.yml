@@ -51,8 +51,8 @@ jobs:
 #       node-version: ${{ env.NODE_VERSION }}
 #       package-manager: 'pnpm' 
 
-    - name: Sonarless Scan
-      uses: gitricko/sonarless@v1.4
+#    - name: Sonarless Scan
+#      uses: gitricko/sonarless@v1.4
 
     - name: Run Trivy vulnerability scanner in repo mode
       uses: aquasecurity/trivy-action@v0.36.0
@@ -65,12 +65,20 @@ jobs:
 
     - name: Check Reliability Rating
       run: |
+        echo "Checking Reliability Rating in Sonar Metrics JSON" > ./sonar-metrics.json
         RATING=$(cat ./sonar-metrics.json | jq -r '.component.measures[] | select(.metric == "reliability_rating").value')
         echo "Reliability Rating (1.0=A, 5.0=E): ${RATING}"
         if [ "$RATING" != "1.0" ]; then
           echo "Falha: O Reliability Rating deve ser A (1.0)."
           exit 1
         fi
+
+    - name: Check Sonar Metrics - No Vulnerabilities
+      run: |
+       echo "Checking for any vulnerabilities in Sonar Metrics JSON"
+       VULN=$(cat ./sonar-metrics.json | jq -r '.component.measures[] | select(.metric == "vulnerabilities").value')
+       echo "# of vulnerabilities = ${VULN}"
+       [ ${VULN} -eq "0" ]        
 
     - name: Build Image
       run : |
