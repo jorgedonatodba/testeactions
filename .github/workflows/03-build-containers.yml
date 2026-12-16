@@ -117,11 +117,67 @@ jobs:
 #      image-tag: ${{ steps.build.outputs.image-tag }}
 #      image-digest: ${{ steps.build.outputs.image-digest }}
       trivy-report-path: ${{ steps.trivy.outputs.report-path }}
-    
+
+
+  deploy:
+    needs: build-scan-and-push
+    runs-on: ubuntu-latest
+  
+    steps: 
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+#           fetch-depth: 0  # get all history of all branches and tags
+      - name: Install kubectl
+        run: |
+            curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.30.7/2024-12-12/bin/linux/amd64/kubectl
+            chmod +x ./kubectl
+            sudo mv ./kubectl /usr/local/bin/kubectl
+            cat manifest/deployment.yaml
+      - name: Install ArgoCD CLI
+        run: | 
+            curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+            chmod +x argocd
+            sudo mv argocd /usr/local/bin/argocd
+            
+      - name: Login to ArgoCD
+        run: |
+          argocd login ${{ secrets.ARGOCD_SERVER }} \
+              --username ${{ secrets.ARGOCD_USERNAME }} \
+              --password ${{ secrets.ARGOCD_PASSWORD }} \
+              --insecure \
+              --grpc-web
+      - name: Update deployment.yaml with newly built image
+        run: |
+          git config user.name "${{ secrets.GIT_USERNAME }}"
+          git config user.email "${{ secrets.GIT_EMAIL }}"
+          git fetch origin
+          git checkout main
+          git pull origin main
+          pwd
+          cat manifest/deployment.yaml
+          pwd
+          echo ${{ secrets.DOCKER_USER }}
+          sed -i "s+jorgedonato/testeactions.*+jorgedonato/testeactions:latest+g" manifest/deployment.yaml
+          cat manifest/deployment.yaml
+      - name: Commit and Push Updated deployment.yaml
+        run: |
+          git config user.name "${{ secrets.GIT_USERNAME }}"
+          git config user.email "${{ secrets.GIT_EMAIL }}"
+          git remote set-url origin https://$GIT_USERNAME:$PERSONAL_ACCESS_TOKEN@github.com/${{ github.repository }}.git
+          git fetch origin
+          git checkout main
+          git pull origin main
+          git add .
+          git commit -m "Update image to testeactions:latest"
+          git push origin main
+      - name: Refresh ArgoCD App and Sync
+        run: argocd app sync testeactions
 
   generate-certificate: # DAQUI PARA BAIXO, NÃO ALTERAR
     name: "Desafio Nível 3 - Certificado"
-    needs: build-scan-and-push
+    needs: deploy
     if: success()
     runs-on: ubuntu-latest
     steps:
