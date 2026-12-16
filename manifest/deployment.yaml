@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: testeactions
-          image: docker.io/jorgedonato/testeactions:2
+          image: docker.io/jorgedonato/testeactions:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
