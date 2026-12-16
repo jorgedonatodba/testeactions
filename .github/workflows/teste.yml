@@ -56,7 +56,7 @@ jobs:
                 pwd
                 cat manifest/deployment.yaml
                 pwd
-                echo secrets.DOCKER_USER
+                echo ${{ secrets.DOCKER_USER }}
                 sed -i "s+${{ secrets.DOCKER_USER }}/testeactions.*+${{ secrets.DOCKER_USER }}/testeactions:latest+g" manifest/deployment.yaml
                 cat manifest/deployment.yaml
 
