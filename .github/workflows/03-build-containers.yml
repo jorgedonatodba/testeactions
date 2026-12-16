@@ -16,6 +16,14 @@ env:
   CHALLENGE_NAME: "containers-e-seguranca"
   REGISTRY: ghcr.io
   NODE_VERSION: '22.18.0'
+  PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+  DOCKERHUB_USERNAME: ${{ secrets.DOCKER_USER }}
+  DOCKERHUB_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+  ARGOCD_PASSWORD: ${{ secrets.ARGOCD_PASSWORD }}
+  ARGOCD_USERNAME: ${{ secrets.ARGOCD_USERNAME }}
+  ARGOCD_SERVER: ${{ secrets.ARGOCD_SERVER }}
+  GIT_EMAIL: ${{ secrets.GIT_EMAIL }}
+  GIT_USERNAME: ${{ secrets.GIT_USERNAME }}
 
 jobs:
   build-scan-and-push:

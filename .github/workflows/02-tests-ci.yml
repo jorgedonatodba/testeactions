@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22.18.0'
   CHALLENGE_LEVEL: 2
   CHALLENGE_NAME: "testes-automatizados"
   COVERAGE_MIN: 80 # Cobertura mínima exigida em porcentagem
