@@ -102,7 +102,7 @@ jobs:
       run: |
          docker login --username ${{secrets.DOCKER_USER}} --password ${{ secrets.DOCKER_TOKEN }}
          docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
-         docker push docker.io/jorgedonato/testeactions:latest          
+         docker push docker.io/jorgedonato/testeactions:latest
 
     - name: Upload Trivy scan results to GitHub Security tab
       uses: github/codeql-action/upload-sarif@v4
