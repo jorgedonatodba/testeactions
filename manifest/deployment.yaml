@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: testeactions
+  namespace: testeactions
+  labels:
+    app: testeactions
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: testeactions
+  template:
+    metadata:
+      labels:
+        app: testeactions
+    spec:
+      containers:
+        - name: testeactions
+          image: docker.io/${{ secrets.DOCKER_USER }}/testeactions:2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            timeoutSeconds: 3
+            periodSeconds: 10
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 60 # espera mais antes de começar a checar
+            timeoutSeconds: 3
+            periodSeconds: 15
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

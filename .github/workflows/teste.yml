@@ -8,68 +8,71 @@ on:
     branches: [ main ]    
   workflow_dispatch:
 
-permissions:
-  contents: read
-  packages: write
-  security-events: read
-
 env:
-  CHALLENGE_LEVEL: 3
-  CHALLENGE_NAME: "containers-e-seguranca"
-  REGISTRY: ghcr.io
-  NODE_VERSION: '22.18.0'
+  PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+  DOCKERHUB_USERNAME: ${{ secrets.DOCKER_USER }}
+  DOCKERHUB_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+  ARGOCD_PASSWORD: ${{ secrets.ARGOCD_PASSWORD }}
+  ARGOCD_USERNAME: ${{ secrets.ARGOCD_USERNAME }}
+  ARGOCD_SERVER: ${{ secrets.ARGOCD_SERVER }}
+  GIT_EMAIL: ${{ secrets.GIT_EMAIL }}
+  GIT_USERNAME: ${{ secrets.GIT_USERNAME }}
 
 jobs:
-  build-scan-and-push:
+
+  deploy:
+  #  needs: build
     runs-on: ubuntu-latest
+  
+    steps: 
+            - name: Checkout code
+              uses: actions/checkout@v7
+              with:
+                token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+#                fetch-depth: 0  # get all history of all branches and tags
 
-    steps:
+            - name: Install kubectl
+              run: |
+                  curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.30.7/2024-12-12/bin/linux/amd64/kubectl
+                  chmod +x ./kubectl
+                  sudo mv ./kubectl /usr/local/bin/kubectl
 
-    - name: "Checkout do código"
-      uses: actions/checkout@v7
+            - name: Install ArgoCD CLI
+              run: | 
+                  curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+                  chmod +x argocd
+                  sudo mv argocd /usr/local/bin/argocd
+                  
+            - name: Login to ArgoCD
+              run: |
+                argocd login ${{ secrets.ARGOCD_SERVER }} \
+                    --username ${{ secrets.ARGOCD_USERNAME }} \
+                    --password ${{ secrets.ARGOCD_PASSWORD }} \
+                    --insecure
+            - name: Update deployment.yaml with newly built image
+              run: |
+                git config user.name "${{ secrets.GIT_USERNAME }}"
+                git config user.email "${{ secrets.GIT_EMAIL }}"
+                git fetch origin
+                git checkout main
+                git pull origin main
+                pwd
+                cat manifest/deployment.yaml
+                pwd
+                sed -i "s+${{ secrets.DOCKER_USER }}/testeactions.*+${{ secrets.DOCKER_USER }}/testeactions:latest+g" manifest/deployment.yaml
+                cat manifest/deployment.yaml
 
-    - name: Build Image
-      run : |
-          docker build . --tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT        
-          docker tag docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT docker.io/jorgedonato/testeactions:latest
+            - name: Commit and Push Updated deployment.yaml
+              run: |
+                git config user.name "${{ secrets.GIT_USERNAME }}"
+                git config user.email "${{ secrets.GIT_EMAIL }}"
+                git remote set-url origin https://$GIT_USERNAME:$PERSONAL_ACCESS_TOKEN@github.com/${{ github.repository }}.git
+                git fetch origin
+                git checkout main
+                git pull origin main
+                git add .
+                git commit -m "Update image to testeactions:latest"
+                git push origin main
 
-    - name: Trivy Scan on Docker Image
-      uses: aquasecurity/trivy-action@v0.36.0
-      with:
-        scan-type: 'image'
-        image-ref: docker.io/jorgedonato/testeactions:latest
-        format: 'sarif'
-        output: 'trivy-results.sarif'
-        exit-code: '0'
-        ignore-unfixed: true
-        vuln-type: 'os,library'
-        severity: 'CRITICAL,HIGH'
-        limit-severities-for-sarif: true
-        version: 'latest'
-#        timeout: '10m'
-        scanners: "vuln"
-      env:
-        TRIVY_SKIP_VERSION_CHECK: true
-        TRIVY_SKIP_JAVA_DB_UPDATE: true
- #       TRIVY_DEBUG: true
-        TRIVY_SKIP_DB_UPDATE: true 
-
-
-    - name: "Push to Docker Hub"
-      run: |
-         echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USER }} --password-stdin
-         docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
-         docker push docker.io/jorgedonato/testeactions:latest
-
-    - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v4
-      if: always()
-      with:
-         sarif_file: 'trivy-results.sarif'
-
-       #  docker login --username ${{secrets.USENAME_SECRET_GHCR}} --password ${{ secrets.PASSWORD_SECRET_GHCR }} ghcr.io
-#      uses: docker/login-action@v2
-#      with:
-#        username: ${{secrets.USENAME_SECRET_GHCR}}
-#        password: ${{ secrets.GH_PAT }}
-#         docker login --username ${{secrets.USENAME_SECRET_GHCR}} --password ${{ secrets.GH_PAT }} ghcr.io
+            - name: Refresh ArgoCD App and Sync
+              run: argocd app sync my-app

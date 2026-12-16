@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: testeactions-service
+  namespace: testeactions
+spec:
+  type: ClusterIP
+  selector:
+    app: testeactions
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
