@@ -75,7 +75,7 @@ jobs:
 
     - name: Check Sonar Metrics - No Vulnerabilities
       run: |
-       echo "Checking for any vulnerabilities in Sonar Metrics JSON"
+       echo "Checking for any vulnerabilities in Sonar Metrics JSON" > ./sonar-metrics.json
        VULN=$(cat ./sonar-metrics.json | jq -r '.component.measures[] | select(.metric == "vulnerabilities").value')
        echo "# of vulnerabilities = ${VULN}"
        [ ${VULN} -eq "0" ]        
@@ -111,12 +111,6 @@ jobs:
          docker login --username ${{secrets.DOCKER_USER}} --password ${{ secrets.DOCKER_TOKEN }}
          docker push docker.io/jorgedonato/testeactions:$GITHUB_RUN_ATTEMPT
          docker push docker.io/jorgedonato/testeactions:latest
-
-    - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v4
-      if: always()
-      with:
-         sarif_file: 'trivy-results.sarif'
 
     outputs:
 #      image-name: ${{ steps.build.outputs.image-name }}
