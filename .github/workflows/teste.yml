@@ -1,8 +1,6 @@
 name: "Script de testes"
 
 on:
-  push:
-    branches: [ main ]    
   workflow_dispatch:
 
 env:
